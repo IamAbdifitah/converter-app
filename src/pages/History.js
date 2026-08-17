@@ -1,28 +1,27 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../supabaseClient";
 
-export default function History({ user }) {
+export default function History() {
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
-    supabase
-      .from("conversions")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setHistory(data || []));
+    const data = JSON.parse(localStorage.getItem("converter_history") || "[]");
+    setHistory(data);
   }, []);
 
   return (
-    <div>
+    <div style={{ padding: 20 }}>
       <h3>Conversion History</h3>
-      <ul>
-        {history.map((h) => (
-          <li key={h.id}>
-            {h.original_name} → {h.converted_name}
-          </li>
-        ))}
-      </ul>
+      {history.length === 0 ? (
+        <p>No conversion history found.</p>
+      ) : (
+        <ul>
+          {history.map((h, i) => (
+            <li key={i}>
+              {h.original_name} → {h.converted_name} ({new Date(h.date).toLocaleTimeString()})
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
